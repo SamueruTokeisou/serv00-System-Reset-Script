@@ -13,6 +13,7 @@ Serv00 账号维护工具
   status                   查看账号、磁盘和进程
   plan [名称 ...]          预览家目录中的清理候选项或指定项
   reset 名称 [名称 ...]    确认后移入隔离目录
+  restore --list           列出可恢复的文件和 Cron 批次
   restore 批次             将文件移回原位置，遇同名文件则保留备份
   cron list                查看当前账号的 Cron
   cron clear               确认后备份并清空 Cron
@@ -69,6 +70,31 @@ get_batch() {
     [[ -d $batch && ! -L $batch && -O $batch ]] || fail '找不到该批次'
 }
 
+list_batches() {
+    local dir entry name shown=0
+    local -a entries
+    if exists "$store"; then
+        check_store
+        for dir in "$store"/files.* "$store"/cron.*; do
+            name=${dir##*/}
+            [[ $name =~ ^(files|cron)\.[[:alnum:]]{8}$ &&
+                -d $dir && ! -L $dir && -O $dir ]] || continue
+            if [[ $name == files.* ]]; then
+                entries=("$dir"/*)
+                (( ${#entries[@]} > 0 )) || continue
+                printf '%s（文件）\n' "$name"
+                for entry in "${entries[@]}"; do printf '  %q\n' "${entry##*/}"; done
+            elif [[ -f $dir/crontab && ! -L $dir/crontab && -s $dir/crontab ]]; then
+                printf '%s（Cron）\n' "$name"
+            else
+                continue
+            fi
+            shown=1
+        done
+    fi
+    if (( ! shown )); then printf '暂无可恢复的批次\n'; fi
+}
+
 list_targets() {
     local name
     if (( $# == 0 )); then
@@ -113,6 +139,8 @@ esac
 uid=$(id -u) || fail '无法读取账号 UID'
 [[ $uid != 0 ]] || fail '请使用普通账号运行'
 [[ ${HOME:-} == /* ]] || fail 'HOME 必须是有效的绝对路径'
+invocation=${BASH_SOURCE[0]}
+[[ $invocation == /* ]] || invocation=$PWD/$invocation
 cd -P -- "$HOME" || fail '无法进入家目录'
 [[ $PWD != / && -O . ]] || fail '家目录必须属于当前账号'
 store=$PWD/.serv00-reset
@@ -134,6 +162,7 @@ case $action in
     reset)
         (( $# > 0 )) || fail '请先用 plan 查看候选项并指定名称'
         list_targets "$@"
+        printf '将移入 %s 下的新批次。隔离后仍占用磁盘配额。\n' "$store"
         confirm RESET
         lock_changes
         new_batch files
@@ -144,10 +173,15 @@ case $action in
                 result=1
             fi
         done
+        printf '恢复命令：bash %q restore %q\n' "$invocation" "${batch##*/}"
         exit "$result"
         ;;
     restore)
         (( $# == 1 )) || fail '请指定一个备份批次'
+        if [[ $1 == --list ]]; then
+            list_batches
+            exit
+        fi
         get_batch files "$1"
         lock_changes
         result=0
@@ -179,6 +213,7 @@ case $action in
                 LC_ALL=C crontab -l > "$batch/crontab" || fail 'Cron 备份失败'
                 [[ $(cat "$batch/crontab") == "$snapshot" ]] || fail 'Cron 已变化，请重新预览'
                 crontab /dev/null || fail '清空失败，备份已保留'
+                printf '恢复命令：bash %q cron restore %q\n' "$invocation" "${batch##*/}"
                 ;;
             restore)
                 (( $# == 2 )) || fail '请指定一个 Cron 备份批次'
