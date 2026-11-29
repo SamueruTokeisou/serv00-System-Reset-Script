@@ -9,7 +9,7 @@
 下载脚本后，可以先打开阅读，再运行只读命令。
 
 ```sh
-curl -fsSLo system-cleanup-script.sh https://raw.githubusercontent.com/SamueruTokeisou/serv00-System-Reset-Script/main/system-cleanup-script.sh
+curl -fsSLo system-cleanup-script.sh https://raw.githubusercontent.com/SamueruTokeisou/serv00-System-Reset-Script/c11fc34a29ca80bb3ac516419e46bed9a5de6891/system-cleanup-script.sh
 bash system-cleanup-script.sh status
 bash system-cleanup-script.sh plan
 bash system-cleanup-script.sh cron list
