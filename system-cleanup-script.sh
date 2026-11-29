@@ -119,21 +119,9 @@ read_cron() {
     esac
 }
 
-if [[ $# == 0 && -t 0 ]]; then
-    printf '1) 查看清理候选项\n2) 查看账号状态\n3) 查看 Cron\n4) 备份并清空 Cron\n其他键退出\n'
-    printf '请选择：'
-    IFS= read -r choice || exit 0
-    case $choice in
-        1) set -- plan ;;
-        2) set -- status ;;
-        3) set -- cron list ;;
-        4) set -- cron clear ;;
-        *) exit 0 ;;
-    esac
-fi
-
-case ${1:-help} in
+case ${1:-} in
     help|-h|--help) usage; exit 0 ;;
+    '') if [[ ! -t 0 ]]; then usage; exit 0; fi ;;
 esac
 
 uid=$(id -u) || fail '无法读取账号 UID'
@@ -145,6 +133,31 @@ cd -P -- "$HOME" || fail '无法进入家目录'
 [[ $PWD != / && -O . ]] || fail '家目录必须属于当前账号'
 store=$PWD/.serv00-reset
 shopt -s nullglob dotglob
+if (( $# == 0 )); then
+    while :; do
+        printf '\nServ00 系统重置\n'
+        printf '1) 清理家目录文件（可恢复）\n2) 备份并清空 Cron\n3) 退出\n'
+        printf '请选择 [1-3]：'
+        IFS= read -r choice || exit 0
+        case $choice in
+            1)
+                targets=()
+                for name in *; do
+                    if eligible "$name"; then targets+=("$name"); fi
+                done
+                if (( ${#targets[@]} == 0 )); then
+                    printf '没有可清理的文件。\n'
+                else
+                    bash "$invocation" reset "${targets[@]}"
+                fi
+                ;;
+            2) bash "$invocation" cron clear ;;
+            3) exit 0 ;;
+            *) printf '请输入 1、2 或 3。\n' ;;
+        esac
+    done
+fi
+
 action=$1
 shift
 
