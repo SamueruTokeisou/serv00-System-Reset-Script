@@ -9,7 +9,7 @@
 下载脚本后，可以先打开阅读，再运行只读命令。
 
 ```sh
-curl -fsSLo system-cleanup-script.sh https://raw.githubusercontent.com/SamueruTokeisou/serv00-System-Reset-Script/c11fc34a29ca80bb3ac516419e46bed9a5de6891/system-cleanup-script.sh
+curl -fsSLo system-cleanup-script.sh https://raw.githubusercontent.com/SamueruTokeisou/serv00-System-Reset-Script/268c336889346901832c3b8e4d44cd1852da9e78/system-cleanup-script.sh
 bash system-cleanup-script.sh status
 bash system-cleanup-script.sh plan
 bash system-cleanup-script.sh cron list
@@ -20,10 +20,11 @@ bash system-cleanup-script.sh cron list
 ```sh
 bash system-cleanup-script.sh plan my-project .cache
 bash system-cleanup-script.sh reset my-project .cache
+bash system-cleanup-script.sh restore --list
 bash system-cleanup-script.sh restore files.XXXXXXXX
 ```
 
-`reset` 在输入 `RESET` 确认后，把指定的家目录一级条目移到 `~/.serv00-reset/`。把示例批次换成终端实际打印的名称。恢复时如果原位置已被占用，备份会保留。隔离文件仍占用磁盘配额。SSH、Shell 配置和 Serv00 预留的 `domains`、`mail`、`repo`、`logs`、`tmp` 目录会保留。隐藏目录中仅 `.cache`、`.npm`、`.pip` 可选。
+`reset` 在输入 `RESET` 确认后，把指定的家目录一级条目移到 `~/.serv00-reset/`。确认前会显示隔离位置和配额影响，操作后会打印恢复命令。忘记批次名时，用 `restore --list` 查看文件及 Cron 批次。把示例批次换成终端实际打印的名称。恢复时如果原位置已被占用，备份会保留。隔离文件仍占用磁盘配额。SSH、Shell 配置和 Serv00 预留的 `domains`、`mail`、`repo`、`logs`、`tmp` 目录会保留。隐藏目录中仅 `.cache`、`.npm`、`.pip` 可选。
 
 ## Cron
 
