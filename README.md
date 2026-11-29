@@ -6,16 +6,21 @@
 
 ## 快速开始
 
-下载脚本后，可以先打开阅读，再运行只读命令。
+在 Serv00 网页 SSH 终端粘贴下面这一行即可打开菜单。
 
 ```sh
-curl -fsSLo system-cleanup-script.sh https://raw.githubusercontent.com/SamueruTokeisou/serv00-System-Reset-Script/268c336889346901832c3b8e4d44cd1852da9e78/system-cleanup-script.sh
-bash system-cleanup-script.sh status
-bash system-cleanup-script.sh plan
-bash system-cleanup-script.sh cron list
+curl -fsSLo system-cleanup-script.sh https://raw.githubusercontent.com/SamueruTokeisou/serv00-System-Reset-Script/77b464e07840bd50f9b1386d819e08910181a880/system-cleanup-script.sh && bash system-cleanup-script.sh
 ```
 
-直接运行脚本会打开菜单。也可以在任意目录运行脚本，文件子命令以当前账号的家目录为基准。下面的 `my-project` 是示例，请换成 `plan` 列出的实际名称。
+- **1** 预览家目录中可清理的文件，输入 `RESET` 后将列表中的文件移到隔离目录。
+- **2** 预览定时任务，输入 `CRON` 后先备份再清空。
+- **3** 退出。
+
+下次打开直接运行 `bash system-cleanup-script.sh`。
+
+## 按名称清理或恢复
+
+文件子命令以当前账号的家目录为基准。下面的 `my-project` 是示例，请换成 `plan` 列出的实际名称。
 
 ```sh
 bash system-cleanup-script.sh plan my-project .cache
